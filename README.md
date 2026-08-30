@@ -59,7 +59,7 @@ cd ..
 # Run the server
 uvicorn dashboard.api:app --reload
 
-# Visit http://localhost:8000 in your browser
+# Visit http://localhost:8001 in your browser
 ```
 
 ## Roadmap
