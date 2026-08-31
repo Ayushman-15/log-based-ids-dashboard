@@ -46,6 +46,15 @@ def get_alerts():
 
     return {"alerts": flagged}
 
+from detector.ml_anomaly_detector import detect_anomalies_ml
+
+
+@app.get("/api/ml-anomalies")
+def get_ml_anomalies():
+    events = load_events()
+    anomalies = detect_anomalies_ml(events)
+    return {"anomalies": anomalies}
+
 
 @app.get("/api/events")
 def get_events():
