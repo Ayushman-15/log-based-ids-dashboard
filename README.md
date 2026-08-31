@@ -26,13 +26,13 @@ sample_auth.log → log_parser.py → structured events → brute_force_detector
 - `dashboard/static/index.html` — dashboard frontend
 - `tests/test_parser.py` — end-to-end test script (parse → detect → print results)
 
-  ## LLM-Agent Triage Layer
+## LLM-Agent Triage Layer
 
-  `/log-ids-agent` contains an experimental extension that uses the
-  Claude API to auto-triage security alerts — classifying severity,
-  false-positive likelihood, and recommending remediation actions as
-  structured JSON. See [log-ids-agent/README.md](./log-ids-agent/README.md)
-  for details and usage.
+`/log-ids-agent` contains an experimental extension that uses the
+Claude API to auto-triage security alerts — classifying severity,
+false-positive likelihood, and recommending remediation actions as
+structured JSON. See [log-ids-agent/README.md](./log-ids-agent/README.md)
+for details and usage.
 
 ## Why a 60-second window with a threshold of 5?
 
