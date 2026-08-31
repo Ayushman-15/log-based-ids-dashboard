@@ -1,0 +1,30 @@
+[
+  {
+    "id": "alert-001",
+    "timestamp": "2026-08-31T02:14:11Z",
+    "source_ip": "192.168.1.45",
+    "event_type": "auth_failure",
+    "raw_message": "Failed SSH login for user 'root' from 192.168.1.45 (12 attempts in 60s)"
+  },
+  {
+    "id": "alert-002",
+    "timestamp": "2026-08-31T02:20:03Z",
+    "source_ip": "10.0.0.12",
+    "event_type": "file_access",
+    "raw_message": "User 'dev01' accessed /etc/shadow at 02:20:03"
+  },
+  {
+    "id": "alert-003",
+    "timestamp": "2026-08-31T02:22:47Z",
+    "source_ip": "10.0.0.12",
+    "event_type": "process_spawn",
+    "raw_message": "Process 'nc.exe' spawned by 'winword.exe' with outbound connection to 45.13.201.9:4444"
+  },
+  {
+    "id": "alert-004",
+    "timestamp": "2026-08-31T02:31:00Z",
+    "source_ip": "192.168.1.50",
+    "event_type": "auth_success",
+    "raw_message": "Successful login for user 'analyst' from known internal IP after 1 attempt"
+  }
+]
