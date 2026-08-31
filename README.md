@@ -26,6 +26,14 @@ sample_auth.log → log_parser.py → structured events → brute_force_detector
 - `dashboard/static/index.html` — dashboard frontend
 - `tests/test_parser.py` — end-to-end test script (parse → detect → print results)
 
+  ## LLM-Agent Triage Layer
+
+  `/log-ids-agent` contains an experimental extension that uses the
+  Claude API to auto-triage security alerts — classifying severity,
+  false-positive likelihood, and recommending remediation actions as
+  structured JSON. See [log-ids-agent/README.md](./log-ids-agent/README.md)
+  for details and usage.
+
 ## Why a 60-second window with a threshold of 5?
 
 Real brute-force attempts vary in pace — some automated tools fire rapidly, others space out attempts to evade simple rate-limiting. A narrow window (e.g. 10 seconds) misses slower attacks; too wide a window risks false positives on legitimate users who mistype their password once. Testing against simulated attack timing (12 attempts spread across ~65 seconds) showed 60 seconds / 5 attempts as a reasonable balance — this is tunable via function parameters.
