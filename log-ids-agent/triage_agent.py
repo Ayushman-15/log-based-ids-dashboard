@@ -37,23 +37,42 @@ if not MOCK_MODE:
     client = Anthropic()  # reads ANTHROPIC_API_KEY from the environment
 
 TRIAGE_SYSTEM_PROMPT = """You are a security triage assistant embedded in a \
-log-based intrusion detection pipeline. For each alert you receive, decide:
+log-based intrusion detection pipeline. For each alert you receive, call \
+the submit_triage tool exactly once with your decision."""
 
-1. severity: one of "critical", "high", "medium", "low", "benign"
-2. reasoning: 1-2 sentences explaining WHY, referencing specific fields in the alert
-3. recommended_action: one concrete next step (e.g. "isolate host", \
-"disable account", "monitor only", "escalate to on-call analyst")
-4. false_positive_likelihood: one of "low", "medium", "high"
-
-Respond with ONLY a JSON object matching this schema, no other text:
-{
-  "alert_id": "...",
-  "severity": "...",
-  "reasoning": "...",
-  "recommended_action": "...",
-  "false_positive_likelihood": "..."
+# Real tool-calling schema — Claude is given this tool definition and must
+# call it with arguments matching this JSON schema, rather than being asked
+# to freeform-write JSON in a text reply. This is the structured tool-use
+# pattern the role description means by "tool-use patterns / structured output."
+TRIAGE_TOOL = {
+    "name": "submit_triage",
+    "description": "Submit the triage decision for a single security alert.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "severity": {
+                "type": "string",
+                "enum": ["critical", "high", "medium", "low", "benign"],
+            },
+            "reasoning": {
+                "type": "string",
+                "description": "1-2 sentences explaining why, referencing "
+                                "specific fields in the alert.",
+            },
+            "recommended_action": {
+                "type": "string",
+                "description": "One concrete next step, e.g. 'isolate host', "
+                                "'disable account', 'monitor only', "
+                                "'escalate to on-call analyst'.",
+            },
+            "false_positive_likelihood": {
+                "type": "string",
+                "enum": ["low", "medium", "high"],
+            },
+        },
+        "required": ["severity", "reasoning", "recommended_action", "false_positive_likelihood"],
+    },
 }
-"""
 
 
 def mock_triage_alert(alert: dict) -> dict:
@@ -105,11 +124,17 @@ def mock_triage_alert(alert: dict) -> dict:
 
 
 def triage_alert(alert: dict) -> dict:
-    """Send one alert to Claude and return its structured triage decision."""
+    """
+    Send one alert to Claude and return its structured triage decision,
+    using real tool-calling: Claude must call submit_triage with its
+    decision as structured arguments, rather than writing JSON as text.
+    """
     response = client.messages.create(
         model="claude-sonnet-4-6",
         max_tokens=400,
         system=TRIAGE_SYSTEM_PROMPT,
+        tools=[TRIAGE_TOOL],
+        tool_choice={"type": "tool", "name": "submit_triage"},  # force the call
         messages=[
             {
                 "role": "user",
@@ -118,26 +143,21 @@ def triage_alert(alert: dict) -> dict:
         ],
     )
 
-    raw_text = response.content[0].text.strip()
+    for block in response.content:
+        if block.type == "tool_use" and block.name == "submit_triage":
+            decision = dict(block.input)
+            decision["alert_id"] = alert.get("id", "unknown")
+            return decision
 
-    # Strip markdown code fences if the model adds them
-    if raw_text.startswith("```"):
-        raw_text = raw_text.strip("`")
-        if raw_text.startswith("json"):
-            raw_text = raw_text[4:]
-        raw_text = raw_text.strip()
-
-    try:
-        return json.loads(raw_text)
-    except json.JSONDecodeError:
-        return {
-            "alert_id": alert.get("id", "unknown"),
-            "severity": "unknown",
-            "reasoning": "Agent output could not be parsed as JSON.",
-            "recommended_action": "manual review",
-            "false_positive_likelihood": "unknown",
-            "_raw_output": raw_text,
-        }
+    # Claude didn't call the tool (shouldn't happen with tool_choice forced,
+    # but handle it rather than crash the batch)
+    return {
+        "alert_id": alert.get("id", "unknown"),
+        "severity": "unknown",
+        "reasoning": "Agent did not call submit_triage as expected.",
+        "recommended_action": "manual review",
+        "false_positive_likelihood": "unknown",
+    }
 
 
 def triage_batch(alerts_path: str) -> list:
