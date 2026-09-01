@@ -33,7 +33,7 @@ import sys
 MOCK_MODE = "ANTHROPIC_API_KEY" not in os.environ
 
 if not MOCK_MODE:
-    from anthropic import Anthropic
+    from anthropic import Anthropic 
     client = Anthropic()  # reads ANTHROPIC_API_KEY from the environment
 
 TRIAGE_SYSTEM_PROMPT = """You are a security triage assistant embedded in a \
