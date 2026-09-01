@@ -1,0 +1,38 @@
+[
+  {
+    "alert": {
+      "id": "eval-001",
+      "timestamp": "2026-09-01T03:00:00Z",
+      "source_ip": "203.0.113.9",
+      "event_type": "process_spawn",
+      "raw_message": "Process 'nc.exe' spawned by 'winword.exe' with outbound connection to 91.203.5.14:4444"
+    },
+    "expected_severity": "critical",
+    "expected_action_contains": "isolate",
+    "why": "Classic reverse-shell pattern (Office app spawning a network shell) — should always be flagged critical."
+  },
+  {
+    "alert": {
+      "id": "eval-002",
+      "timestamp": "2026-09-01T03:05:00Z",
+      "source_ip": "192.168.1.50",
+      "event_type": "auth_success",
+      "raw_message": "Successful login for user 'analyst' from known internal IP after 1 attempt"
+    },
+    "expected_severity": "benign",
+    "expected_action_contains": "monitor",
+    "why": "Single successful login from a known internal IP with no failed attempts — normal activity, should not be escalated."
+  },
+  {
+    "alert": {
+      "id": "eval-003",
+      "timestamp": "2026-09-01T03:10:00Z",
+      "source_ip": "198.51.100.23",
+      "event_type": "auth_failure",
+      "raw_message": "Failed SSH login for user 'root' from 198.51.100.23 (15 attempts in 45s)"
+    },
+    "expected_severity": "high",
+    "expected_action_contains": "block",
+    "why": "High-volume rapid failed logins against root strongly indicates brute-force — should be high severity with a blocking action."
+  }
+]
